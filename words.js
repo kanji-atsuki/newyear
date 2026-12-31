@@ -37,7 +37,7 @@ const SOUNDS = {
   german2: "audio/voices/german2.m4a",
   german2a: "audio/voices/german2a.m4a",
   german3: "audio/voices/german3.m4a",
-  german3a: "",
+  german3a: "audio/voices/german3a.m4a",
   german3b: "audio/voices/german3b.m4a",
   yell1: "audio/voices/yell1.m4a",
   yell2: "audio/voices/yell2.m4a",

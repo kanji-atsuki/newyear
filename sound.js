@@ -80,7 +80,7 @@ async function loadSounds() {
 }
 loadSounds();
 
-async function loadClip(name) {
+async function loadClip(name, tries = 3) {
   if (!SOUNDS[name]) return;
   try {
     const parts = await Promise.all([SOUNDS[name]].flat().map(async (path) => {
@@ -93,6 +93,7 @@ async function loadClip(name) {
     levels[name] = howLoud(wave);
     if (name === "music" && wantsMusic) startMusic();
   } catch (problem) {
+    if (tries > 1) return setTimeout(() => loadClip(name, tries - 1), 1500);
     console.warn("Could not load the sound", SOUNDS[name], problem);
   }
 }
