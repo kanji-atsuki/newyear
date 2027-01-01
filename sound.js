@@ -19,6 +19,34 @@ function startSound() {
   audio.resume();
 }
 
+const silence = new Audio();
+function wakeSound() {
+  startSound();
+  if (!audio) return;
+  if (audio.state !== "running") audio.resume().catch(() => {});
+  if (navigator.audioSession) navigator.audioSession.type = "playback";
+  else if (/iPhone|iPad|iPod/.test(navigator.userAgent) && silence.paused) {
+    silence.src = silence.src || silentFile();
+    silence.loop = true;
+    silence.play().catch(() => {});
+  }
+}
+function silentFile() {
+  const bytes = new Uint8Array(44 + 8000).fill(128);
+  const view = new DataView(bytes.buffer);
+  const write = (at, text) => [...text].forEach((letter, i) => (bytes[at + i] = letter.charCodeAt(0)));
+  write(0, "RIFF"); view.setUint32(4, 36 + 8000, true); write(8, "WAVEfmt ");
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, 8000, true); view.setUint32(28, 8000, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true);
+  write(36, "data"); view.setUint32(40, 8000, true);
+  return URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
+}
+for (const tap of ["pointerup", "touchend", "click", "keydown"]) document.addEventListener(tap, wakeSound, true);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) silence.pause();
+  else if (audio) wakeSound();
+});
+
 function setMuted(value) {
   muted = value;
   if (audio) volume.gain.value = muted ? 0 : 1;

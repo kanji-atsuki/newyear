@@ -51,11 +51,13 @@ async function irisCut(change) {
   find("iris").classList.add("open");
 }
 
+let asleep = false;
+find("mute").onpointerdown = () => { asleep = !audio || audio.state !== "running"; };
 find("mute").onclick = () => {
-  setMuted(!muted);
-  find("mute").textContent = muted ? "Sound off" : "Sound on";
+  setMuted(asleep ? false : !muted);
+  asleep = false;
+  find("mute").textContent = muted ? "Sound: off" : "Sound: on";
 };
-document.addEventListener("click", () => audio && audio.resume());
 
 async function keepDelaying() {
   const times = WORDS.departures;
